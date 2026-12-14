@@ -65,6 +65,93 @@
   .price { font-weight: 700; color: var(--accent); white-space: nowrap; }
   .time { white-space: nowrap; }
   footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 28px; }
+
+  /* Order pad */
+  .hint { margin: -4px 0 8px; color: var(--muted); font-size: 0.9rem; }
+  li.drink { align-items: center; padding: 4px 0; }
+  .add {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 10px;
+    margin-left: -10px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) { .add:hover { background: #f6ede3; } }
+  .add:active { background: #efdfcf; }
+  .add:focus-visible, .minus:focus-visible, .empty:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .qty { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .count {
+    min-width: 2ch;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #c9b8a8;
+  }
+  li.in-order .count { color: var(--ink); }
+  .minus {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .minus:disabled { opacity: 0.35; cursor: default; }
+  .orderbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 20px rgba(43, 29, 20, 0.08);
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .orderbar-inner { max-width: 640px; margin: 0 auto; }
+  .totalrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .total-label { display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .total { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .items { color: var(--muted); font-size: 0.9rem; margin-left: 6px; }
+  .empty {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .empty:disabled { opacity: 0.35; cursor: default; }
+  .sent-note { margin: 6px 0 0; color: var(--muted); font-size: 0.85rem; }
+  .warning {
+    margin: 8px 0 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #fdecea;
+    color: #8a1f11;
+    font-size: 0.85rem;
+  }
+  .warning[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -77,13 +164,32 @@
 
   <section aria-labelledby="menu">
     <h2 id="menu">Menu</h2>
-    <ul>
-      <li><span class="name">Espresso<span class="note">A short, strong shot</span></span><span class="price">$2.50</span></li>
-      <li><span class="name">Americano<span class="note">Espresso with hot water</span></span><span class="price">$3.00</span></li>
-      <li><span class="name">Cappuccino<span class="note">Espresso, steamed milk, thick foam</span></span><span class="price">$3.75</span></li>
-      <li><span class="name">Latte<span class="note">Smooth and milky</span></span><span class="price">$4.00</span></li>
-      <li><span class="name">Mocha<span class="note">Latte with dark chocolate</span></span><span class="price">$4.50</span></li>
-      <li><span class="name">Iced Cold Brew<span class="note">Steeped slow for 18 hours</span></span><span class="price">$4.25</span></li>
+    <p class="hint">Tap a drink to add one.</p>
+    <ul class="menu">
+      <li class="drink" data-id="espresso">
+        <button type="button" class="add"><span class="name">Espresso<span class="note">A short, strong shot</span></span><span class="price">$2.50</span></button>
+        <span class="qty"><span class="count">0</span><button type="button" class="minus" aria-label="Remove one Espresso" disabled>−</button></span>
+      </li>
+      <li class="drink" data-id="americano">
+        <button type="button" class="add"><span class="name">Americano<span class="note">Espresso with hot water</span></span><span class="price">$3.00</span></button>
+        <span class="qty"><span class="count">0</span><button type="button" class="minus" aria-label="Remove one Americano" disabled>−</button></span>
+      </li>
+      <li class="drink" data-id="cappuccino">
+        <button type="button" class="add"><span class="name">Cappuccino<span class="note">Espresso, steamed milk, thick foam</span></span><span class="price">$3.75</span></button>
+        <span class="qty"><span class="count">0</span><button type="button" class="minus" aria-label="Remove one Cappuccino" disabled>−</button></span>
+      </li>
+      <li class="drink" data-id="latte">
+        <button type="button" class="add"><span class="name">Latte<span class="note">Smooth and milky</span></span><span class="price">$4.00</span></button>
+        <span class="qty"><span class="count">0</span><button type="button" class="minus" aria-label="Remove one Latte" disabled>−</button></span>
+      </li>
+      <li class="drink" data-id="mocha">
+        <button type="button" class="add"><span class="name">Mocha<span class="note">Latte with dark chocolate</span></span><span class="price">$4.50</span></button>
+        <span class="qty"><span class="count">0</span><button type="button" class="minus" aria-label="Remove one Mocha" disabled>−</button></span>
+      </li>
+      <li class="drink" data-id="cold-brew">
+        <button type="button" class="add"><span class="name">Iced Cold Brew<span class="note">Steeped slow for 18 hours</span></span><span class="price">$4.25</span></button>
+        <span class="qty"><span class="count">0</span><button type="button" class="minus" aria-label="Remove one Iced Cold Brew" disabled>−</button></span>
+      </li>
     </ul>
   </section>
 
@@ -98,5 +204,146 @@
 
   <footer>Corner Cup is a made-up coffee cart for a demo page.</footer>
 </main>
+
+<div class="orderbar" id="orderbar">
+  <div class="orderbar-inner">
+    <div class="totalrow">
+      <div aria-live="polite">
+        <span class="total-label">Your order</span>
+        <span class="total" id="total">$0.00</span><span class="items" id="items"></span>
+      </div>
+      <button type="button" class="empty" id="empty" disabled>Empty order</button>
+    </div>
+    <p class="sent-note">Show this list at the cart. Nothing is sent.</p>
+    <p class="warning" id="warning" role="alert" hidden>This browser isn't saving your order. Changes may be lost if you close or reload the page.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "cornercup-order";
+  var MAX = 99;
+
+  // The menu on the page is the price list: read each price as whole cents.
+  var drinks = [];
+  Array.prototype.forEach.call(document.querySelectorAll("li.drink"), function (li) {
+    var m = /^\$(\d+)\.(\d\d)$/.exec(li.querySelector(".price").textContent.trim());
+    if (!m) return;
+    drinks.push({
+      id: li.getAttribute("data-id"),
+      name: li.querySelector(".name").firstChild.textContent.trim(),
+      cents: Number(m[1]) * 100 + Number(m[2]),
+      li: li,
+      count: li.querySelector(".count"),
+      add: li.querySelector(".add"),
+      minus: li.querySelector(".minus")
+    });
+  });
+
+  var order = {};
+  var totalEl = document.getElementById("total");
+  var itemsEl = document.getElementById("items");
+  var emptyBtn = document.getElementById("empty");
+  var warningEl = document.getElementById("warning");
+  var bar = document.getElementById("orderbar");
+
+  function money(cents) {
+    var r = cents % 100;
+    return "$" + Math.floor(cents / 100) + "." + (r < 10 ? "0" : "") + r;
+  }
+
+  function warn(on) { warningEl.hidden = !on; }
+
+  // Reading window.localStorage itself can throw when storage is blocked.
+  function storage() { return window.localStorage; }
+
+  // Turns saved text into a clean order: known drinks with whole counts 1-99 only.
+  function parse(text) {
+    var clean = {};
+    if (text == null) return clean;
+    var data;
+    try { data = JSON.parse(text); } catch (e) { return clean; }
+    if (!data || typeof data !== "object" || Array.isArray(data)) return clean;
+    drinks.forEach(function (d) {
+      if (!Object.prototype.hasOwnProperty.call(data, d.id)) return;
+      var n = data[d.id];
+      if (typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= MAX) clean[d.id] = n;
+    });
+    return clean;
+  }
+
+  function load() {
+    try {
+      order = parse(storage().getItem(KEY));
+    } catch (e) {
+      order = {};
+      warn(true);
+    }
+  }
+
+  function save() {
+    try {
+      storage().setItem(KEY, JSON.stringify(order));
+      warn(false);
+    } catch (e) {
+      warn(true);
+    }
+  }
+
+  function render() {
+    var total = 0, items = 0;
+    drinks.forEach(function (d) {
+      var n = order[d.id] || 0;
+      total += n * d.cents;
+      items += n;
+      d.count.textContent = String(n);
+      d.li.classList.toggle("in-order", n > 0);
+      d.minus.disabled = n === 0;
+      d.add.disabled = n >= MAX;
+      d.add.setAttribute("aria-label", "Add one " + d.name + ", " + money(d.cents) + ". In order: " + n);
+    });
+    totalEl.textContent = money(total);
+    itemsEl.textContent = items === 0 ? "" : "· " + items + (items === 1 ? " drink" : " drinks");
+    emptyBtn.disabled = items === 0;
+  }
+
+  function change(id, delta) {
+    var n = (order[id] || 0) + delta;
+    if (n < 0 || n > MAX) return;
+    if (n === 0) delete order[id]; else order[id] = n;
+    render();
+    save();
+  }
+
+  drinks.forEach(function (d) {
+    d.add.addEventListener("click", function () { change(d.id, 1); });
+    d.minus.addEventListener("click", function () { change(d.id, -1); });
+  });
+
+  emptyBtn.addEventListener("click", function () {
+    if (!window.confirm("Empty the whole order?")) return;
+    order = {};
+    render();
+    save();
+  });
+
+  // Another tab saved a change: show what it saved (the last save wins).
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY && e.key !== null) return;
+    load();
+    render();
+  });
+
+  // Keep the end of the page clear of the bottom bar.
+  function makeRoom() { document.body.style.paddingBottom = bar.offsetHeight + "px"; }
+  window.addEventListener("resize", makeRoom);
+  if (window.ResizeObserver) new ResizeObserver(makeRoom).observe(bar);
+
+  load();
+  render();
+  makeRoom();
+})();
+</script>
 </body>
 </html>
