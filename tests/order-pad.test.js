@@ -105,6 +105,8 @@ test("menu, prices and hours are unchanged from the original page", () => {
     ["Saturday", "8:00 am – 2:00 pm"],
     ["Sunday", "Closed"],
   ]);
+  const payment = doc.querySelector('section[aria-labelledby="hours"] ul + p.payment');
+  assert.equal(payment?.textContent, "We take cash and cards.", "payment line right under the hours");
 });
 
 test("a fresh page starts at $0.00 with every count at zero", () => {
