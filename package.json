@@ -3,9 +3,10 @@
   "private": true,
   "description": "Checks for the Corner Cup page. The page itself is index.html and needs nothing else.",
   "scripts": {
-    "test": "node --test"
+    "test": "playwright install chromium && node --test"
   },
   "devDependencies": {
-    "jsdom": "^25.0.1"
+    "jsdom": "^25.0.1",
+    "playwright": "^1.0.0"
   }
 }

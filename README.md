@@ -12,3 +12,5 @@ The automatic checks need Node.js 18 or newer:
 
     npm ci
     npm test
+
+`npm test` first downloads Chromium if it isn't there yet (one time, about 130 MB), then runs every check: the page logic, and real-browser checks at phone and desktop size (the bottom bar covers nothing at the end of the page, quick taps, reload, reopening, a second tab, the save warning).
