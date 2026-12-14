@@ -48,6 +48,7 @@ async function endOfPage(p) {
     return {
       barTop: bar.top,
       lastHoursBottom: box(hours[hours.length - 1]).bottom,
+      paymentBottom: box(document.querySelector(".payment")).bottom,
       footerBottom: box(document.querySelector("footer")).bottom,
       sideways: document.documentElement.scrollWidth > window.innerWidth,
     };
@@ -63,6 +64,7 @@ for (const [label, opts] of Object.entries(SIZES)) {
       for (const id of order) await drink(p, id).locator(".add").click();
       const m = await endOfPage(p);
       assert.ok(m.lastHoursBottom <= m.barTop, `Sunday hours hidden under the bar: ${JSON.stringify(m)}`);
+      assert.ok(m.paymentBottom <= m.barTop, `cash and cards line hidden under the bar: ${JSON.stringify(m)}`);
       assert.ok(m.footerBottom <= m.barTop, `footer hidden under the bar: ${JSON.stringify(m)}`);
       assert.equal(m.sideways, false, "page scrolls sideways");
     }
